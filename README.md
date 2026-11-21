@@ -25,6 +25,7 @@ Google's open-source emoji font, which has every flag. It's one click, and you c
    such as `Documents\EmojiFlagFix`. The app saves a backup of your original font next to itself.
 2. Open it, click **Yes** in the admin prompt, then click **Install flag emoji**.
 3. **Restart** Windows. Use *Restart*, not *Shut down*, because Fast Startup skips the font swap.
+4. **Check it worked:** open the [flag test page](FLAGS.md) in Edge or Chrome. You should see flags, not letters.
 
 To undo, open the app, click **Restore original**, and restart.
 
