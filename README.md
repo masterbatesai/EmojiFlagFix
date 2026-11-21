@@ -6,7 +6,7 @@
 
 <p align="center">
   Country flag emoji for Windows 🇺🇦 🇯🇵 🇧🇷 🇩🇪 🇨🇦<br>
-  <a href="../../releases/latest"><b>⬇ Download EmojiFlagFix.exe</b></a>
+  <a href="https://codeberg.org/masterbates/EmojiFlagFix/releases/latest"><b>⬇ Download EmojiFlagFix.exe</b></a>
 </p>
 
 ---
@@ -21,7 +21,7 @@ Google's open-source emoji font, which has every flag. It's one click, and you c
 
 ## How to use it
 
-1. Download **EmojiFlagFix.exe** from [Releases](../../releases/latest) and put it in a folder you'll keep,
+1. Download **EmojiFlagFix.exe** from [Releases](https://codeberg.org/masterbates/EmojiFlagFix/releases/latest) and put it in a folder you'll keep,
    such as `Documents\EmojiFlagFix`. The app saves a backup of your original font next to itself.
 2. Open it, click **Yes** in the admin prompt, then click **Install flag emoji**.
 3. **Restart** Windows. Use *Restart*, not *Shut down*, because Fast Startup skips the font swap.
@@ -51,12 +51,11 @@ The exe isn't code-signed (certificates cost money), so Windows shows these warn
 You don't have to trust a random exe:
 
 - The whole source code is in this repository: `src\`, `FontFile.cs` and `build.ps1`.
-- Every release is built by [GitHub Actions](../../actions) straight from this source, and the release lists its SHA-256.
-- Each release also has a signed build attestation. You can check that the file you downloaded was built here:
+- Every release lists the SHA-256 of its exe. Check that your download matches it in PowerShell:
+  ```powershell
+  (Get-FileHash .\EmojiFlagFix.exe -Algorithm SHA256).Hash
   ```
-  gh attestation verify EmojiFlagFix.exe --repo MasterBatess/EmojiFlagFix
-  ```
-- Or build it yourself (see below). The output is the same program.
+- Or build it yourself (see below). It takes a few seconds and needs nothing but Windows.
 
 ## FAQ
 
@@ -74,7 +73,7 @@ then use **More → Build from a Noto Color Emoji download** followed by **Insta
 
 **Does it work on Windows 10?**
 It's tested on Windows 11. Windows 10 should run the app, but whether flags render there hasn't been tested yet.
-Reports are welcome in [Issues](../../issues).
+Reports are welcome in [Issues](https://codeberg.org/masterbates/EmojiFlagFix/issues).
 
 **What exactly does Install do?**
 
@@ -106,7 +105,7 @@ haven't restarted yet.
 You need Windows and nothing else. It uses the C# compiler that ships with Windows (.NET Framework 4.8):
 
 ```powershell
-git clone https://github.com/MasterBatess/EmojiFlagFix
+git clone https://codeberg.org/masterbates/EmojiFlagFix
 cd EmojiFlagFix
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 1.0.0
 ```
@@ -120,12 +119,12 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 1.0.0
 | `noto-segoe.ttf` | Noto Color Emoji with its names changed to Segoe UI Emoji; built into the exe |
 | `EmojiFlagFix.ps1` | Command-line version |
 
-**To make a release,** push a tag. GitHub Actions builds the exe and attaches it to a new release:
+**To make a release:**
 
-```powershell
-git tag v1.0.0
-git push origin v1.0.0
-```
+1. Build with the new version number: `.\build.ps1 -Version 1.1.0`. It prints the exe's SHA-256.
+2. Tag the commit and push the tag: `git tag v1.1.0`, then `git push origin v1.1.0`.
+3. On Codeberg, open **Releases → New release**, pick the tag, paste the SHA-256 into the notes and
+   attach `EmojiFlagFix.exe`.
 
 ## Credits and licenses
 
