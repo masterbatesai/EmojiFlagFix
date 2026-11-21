@@ -16,6 +16,10 @@ Windows' emoji font, **Segoe UI Emoji**, has no country flags. Instead of ðŸ‡¯ðŸ
 Google's open-source emoji font, which has every flag. It's one click, and you can undo it.
 
 <p align="center">
+  <img src="docs/before-after.png" width="800" alt="Before: Windows shows flags as letters like UA JP BR. After Emoji Flag Fix: real flag emoji.">
+</p>
+
+<p align="center">
   <img src="docs/screenshot.png" width="560" alt="Emoji Flag Fix window">
 </p>
 
