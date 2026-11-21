@@ -1,0 +1,12 @@
+# Build output (published on the Releases page instead)
+*.exe
+obj/
+
+# Microsoft's Segoe UI Emoji must never be committed: its license forbids redistribution
+backup/
+seguiemj*.ttf
+
+# Local test / build leftovers
+NotoColorEmoji-Regular.ttf
+EmojiFlagFix-Recovery/
+*.sha256
