@@ -6,7 +6,8 @@
 
 <p align="center">
   Country flag emoji for Windows 🇺🇦 🇯🇵 🇧🇷 🇩🇪 🇨🇦<br>
-  <a href="https://codeberg.org/masterbates/EmojiFlagFix/releases/latest"><b>⬇ Download EmojiFlagFix.exe</b></a>
+  <a href="https://codeberg.org/masterbates/EmojiFlagFix/releases/latest"><b>⬇ Download EmojiFlagFix.exe</b></a><br>
+  <sub>Source on <a href="https://codeberg.org/masterbates/EmojiFlagFix">Codeberg</a> · mirror on <a href="https://gitlab.com/masterbates/EmojiFlagFix">GitLab</a></sub>
 </p>
 
 ---
