@@ -6,8 +6,8 @@
 
 <p align="center">
   Country flag emoji for Windows 🇺🇦 🇯🇵 🇧🇷 🇩🇪 🇨🇦<br>
-  <a href="https://codeberg.org/masterbates/EmojiFlagFix/releases/latest"><b>⬇ Download EmojiFlagFix.exe</b></a><br>
-  <sub>Source on <a href="https://codeberg.org/masterbates/EmojiFlagFix">Codeberg</a> · mirror on <a href="https://gitlab.com/masterbates/EmojiFlagFix">GitLab</a></sub>
+  <a href="https://github.com/masterbatesai/EmojiFlagFix/releases/latest"><b>⬇ Download EmojiFlagFix.exe</b></a><br>
+  <sub>Source on <a href="https://github.com/masterbatesai/EmojiFlagFix">GitHub</a> · mirror on <a href="https://gitlab.com/masterbates/EmojiFlagFix">GitLab</a></sub>
 </p>
 
 ---
@@ -26,7 +26,7 @@ Google's open-source emoji font, which has every flag. It's one click, and you c
 
 ## How to use it
 
-1. Download **EmojiFlagFix.exe** from [Releases](https://codeberg.org/masterbates/EmojiFlagFix/releases/latest) and put it in a folder you'll keep,
+1. Download **EmojiFlagFix.exe** from [Releases](https://github.com/masterbatesai/EmojiFlagFix/releases/latest) and put it in a folder you'll keep,
    such as `Documents\EmojiFlagFix`. The app saves a backup of your original font next to itself.
 2. Open it, click **Yes** in the admin prompt, then click **Install flag emoji**.
 3. **Restart** Windows. Use *Restart*, not *Shut down*, because Fast Startup skips the font swap.
@@ -79,7 +79,7 @@ then use **More → Build from a Noto Color Emoji download** followed by **Insta
 
 **Does it work on Windows 10?**
 It's tested on Windows 11. Windows 10 should run the app, but whether flags render there hasn't been tested yet.
-Reports are welcome in [Issues](https://codeberg.org/masterbates/EmojiFlagFix/issues).
+Reports are welcome in [Issues](https://github.com/masterbatesai/EmojiFlagFix/issues).
 
 **What exactly does Install do?**
 
@@ -111,7 +111,7 @@ haven't restarted yet.
 You need Windows and nothing else. It uses the C# compiler that ships with Windows (.NET Framework 4.8):
 
 ```powershell
-git clone https://codeberg.org/masterbates/EmojiFlagFix
+git clone https://github.com/masterbatesai/EmojiFlagFix
 cd EmojiFlagFix
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 1.0.0
 ```
@@ -129,7 +129,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 1.0.0
 
 1. Build with the new version number: `.\build.ps1 -Version 1.1.0`. It prints the exe's SHA-256.
 2. Tag the commit and push the tag: `git tag v1.1.0`, then `git push origin v1.1.0`.
-3. On Codeberg, open **Releases → New release**, pick the tag, paste the SHA-256 into the notes and
+3. On GitHub, open **Releases → Draft a new release**, pick the tag, paste the SHA-256 into the notes and
    attach `EmojiFlagFix.exe`.
 
 ## Credits and licenses

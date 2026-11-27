@@ -85,4 +85,4 @@ Windows' own emoji font already has these, so they don't prove anything:
 
 Flag list: Unicode Emoji 18.0 ([emoji-sequences.txt](https://unicode.org/Public/emoji/latest/emoji-sequences.txt)). Regenerate this page with `tools\make-flags-page.ps1`.
 
-Not working after install and restart? [Open an issue](https://codeberg.org/masterbates/EmojiFlagFix/issues) and say which Windows version and browser you use.
+Not working after install and restart? [Open an issue](https://github.com/masterbatesai/EmojiFlagFix/issues) and say which Windows version and browser you use.
