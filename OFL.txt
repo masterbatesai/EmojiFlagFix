@@ -1,9 +1,11 @@
 Copyright 2021 Google Inc. All Rights Reserved.
 
 noto-segoe.ttf is a modified version of Noto Color Emoji
-(https://github.com/googlefonts/noto-emoji). The only change is that the
-family / full / unique / PostScript name records were replaced so that
-Windows loads it as its emoji font.
+(https://github.com/googlefonts/noto-emoji). Changes:
+- The family / full / unique / PostScript name records were replaced so that
+  Windows loads it as its emoji font.
+- Flat-colour (COLRv0) versions of the emoji, generated from the original
+  COLRv1 artwork, were added for apps that cannot read COLRv1.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

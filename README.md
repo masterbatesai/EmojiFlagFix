@@ -41,6 +41,9 @@ It needs nothing else. It runs on Windows 10 and 11 as they come, with no .NET, 
 Anywhere Windows draws emoji with its own font, for example Chrome and Edge web pages, Notepad,
 Windows Terminal and most desktop apps.
 
+Some apps can only read an older, flat kind of colour emoji. Discord's new Windows client (Phoenix) is one.
+Since version 1.1.0 the font has both kinds, so emoji show there too, just without gradients and shading.
+
 What doesn't change:
 
 - **File names in Explorer.** Explorer doesn't use Segoe UI Emoji for file names, so flags there still show as letters.
@@ -65,6 +68,14 @@ You don't have to trust a random exe:
 
 ## FAQ
 
+**Emoji are blank in Discord's new client or another app.**
+Version 1.0.0 had this problem. Get the latest version, click **Update flag emoji** and restart.
+
+**I installed or restored the font, but nothing changed.**
+You may have a second font called Segoe UI Emoji. If you ever opened a downloaded emoji font and clicked
+*Install*, Windows put it in your own fonts folder, and apps use that copy instead of the system one. The app tells you
+when it finds one and offers to remove it. It keeps a copy in `backup\user-fonts\`.
+
 **Flags disappeared after a Windows update.**
 Updates and `sfc /scannow` can put Microsoft's font back. Open the app and click **Install flag emoji** again.
 
@@ -75,7 +86,8 @@ then run `restore.cmd` from the kit. `README.txt` in the kit has the steps.
 
 **Can I use a newer Noto Color Emoji?**
 Yes. Download `NotoColorEmoji-Regular.ttf` from [Google Fonts](https://fonts.google.com/noto/specimen/Noto+Color+Emoji),
-then use **More → Build from a Noto Color Emoji download** followed by **Install**.
+then use **More → Build from a Noto Color Emoji download** followed by **Install**. The app renames the font and
+adds the flat emoji for you.
 
 **Does it work on Windows 10?**
 It's tested on Windows 11. Windows 10 should run the app, but whether flags render there hasn't been tested yet.
@@ -90,6 +102,8 @@ Reports are welcome in [Issues](https://github.com/masterbatesai/EmojiFlagFix/is
 5. Calls `MoveFileEx(…, MOVEFILE_DELAY_UNTIL_REBOOT)`, so Windows swaps the file early in the next boot,
    before anything has the font open.
 
+If there is a second Segoe UI Emoji in a user's fonts folder, it asks first whether to remove that too.
+
 Nothing else on the system changes. **Cancel the scheduled change** removes the request again if you
 haven't restarted yet.
 
@@ -102,6 +116,7 @@ haven't restarted yet.
 .\EmojiFlagFix.ps1 install            # -DryRun shows the steps without changing anything
 .\EmojiFlagFix.ps1 restore
 .\EmojiFlagFix.ps1 cancel
+.\EmojiFlagFix.ps1 removeextra        # removes a second Segoe UI Emoji from your own fonts folder
 .\EmojiFlagFix.ps1 build -NotoPath .\NotoColorEmoji-Regular.ttf -Force
 .\EmojiFlagFix.ps1 recoverykit -OutDir E:\EmojiFlagFix-Recovery
 ```
@@ -113,7 +128,7 @@ You need Windows and nothing else. It uses the C# compiler that ships with Windo
 ```powershell
 git clone https://github.com/masterbatesai/EmojiFlagFix
 cd EmojiFlagFix
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 1.0.0
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 1.1.0
 ```
 
 | Path | What it is |
@@ -121,14 +136,16 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 1.0.0
 | `src/MainForm.cs` | The window |
 | `src/Engine.cs` | Install / restore / cancel / build / recovery kit |
 | `FontFile.cs` | Small TrueType reader and writer that renames the font |
+| `src/FlatColor.cs` | Adds the flat (COLRv0) emoji for apps that can't read the newer format |
+| `src/UserFonts.cs` | Finds and removes second copies of Segoe UI Emoji |
 | `src/IconArt.cs` | Draws the logo; the build turns it into the icon |
-| `noto-segoe.ttf` | Noto Color Emoji with its names changed to Segoe UI Emoji; built into the exe |
+| `noto-segoe.ttf` | Noto Color Emoji with its names changed to Segoe UI Emoji and flat emoji added; built into the exe |
 | `EmojiFlagFix.ps1` | Command-line version |
 
 **To make a release:**
 
 1. Build with the new version number: `.\build.ps1 -Version 1.1.0`. It prints the exe's SHA-256.
-2. Tag the commit and push the tag: `git tag v1.1.0`, then `git push origin v1.1.0`.
+2. Tag the commit and push the tag: `git tag 1.1.0`, then `git push origin 1.1.0`.
 3. On GitHub, open **Releases → Draft a new release**, pick the tag, paste the SHA-256 into the notes and
    attach `EmojiFlagFix.exe`.
 
@@ -136,7 +153,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 1.0.0
 
 - Code: [MIT](LICENSE).
 - Font: [Noto Color Emoji](https://github.com/googlefonts/noto-emoji) © Google, [SIL Open Font License 1.1](OFL.txt).
-  The only change is the font's name records.
+  Changes: the font's name records, and added flat (COLRv0) versions of its emoji. Google's original artwork is unchanged.
 - The method (rename Noto Color Emoji to Segoe UI Emoji and swap it in) comes from
   [this guide in r/Windows11](https://www.reddit.com/r/Windows11/s/y5exCuqAqH). That guide was in turn
   inspired by [this r/typography comment](https://www.reddit.com/r/typography/comments/191uwnj/i_need_help_fixing_the_metadata_in_my_font_files/kgz7osm/).

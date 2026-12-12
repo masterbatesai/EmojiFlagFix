@@ -14,6 +14,8 @@
       cancel       Undo a scheduled install/restore before you restart.
       build        Create noto-segoe.ttf yourself from NotoColorEmoji-Regular.ttf
                    (the ttx name-swapping part of the guide, done automatically).
+      removeextra  Remove other copies of "Segoe UI Emoji" that were installed for
+                   one user (they hide the system font). Keeps a copy in backup\.
       recoverykit  Write a folder with apply.cmd / restore.cmd for the manual
                    Windows Recovery Command Prompt method (fallback).
 
@@ -35,7 +37,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('menu', 'status', 'install', 'restore', 'cancel', 'build', 'recoverykit')]
+    [ValidateSet('menu', 'status', 'install', 'restore', 'cancel', 'build', 'removeextra', 'recoverykit')]
     [string]$Command = 'menu',
 
     # install: the renamed font to install (default: noto-segoe.ttf next to this script)
@@ -88,7 +90,7 @@ $SidRestrictedAP = '*S-1-15-2-2'
 $SidTrustedInst  = '*S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
 
 if (-not ('EmojiFlagFix.SfntFont' -as [type])) {
-    Add-Type -Path (Join-Path $ScriptDir 'FontFile.cs')
+    Add-Type -Path (Join-Path $ScriptDir 'FontFile.cs'), (Join-Path $ScriptDir 'src\FlatColor.cs'), (Join-Path $ScriptDir 'src\UserFonts.cs')
 }
 
 # ------------------------------------------------------------------ output --
@@ -325,6 +327,9 @@ function Show-Status {
             Write-Host "    Pending   : at next restart seguiemj.ttf becomes -> $desc" -ForegroundColor Yellow
         }
     }
+    foreach ($x in [EmojiFlagFix.UserFonts]::Find()) {
+        Write-Warn "Apps get another Segoe UI Emoji instead of the system one: $($x.File). Run 'removeextra' to remove it."
+    }
     Write-Note ("Admin     : " + $(if (Test-Admin) { 'yes' } else { 'no (needed for install / restore / cancel)' }))
 }
 
@@ -349,6 +354,7 @@ function Invoke-Install {
     Save-OriginalBackup
 
     Request-Replacement $new.Path 'flag font'
+    Show-ExtraWarning
     Invoke-RebootPrompt
 }
 
@@ -369,7 +375,24 @@ function Invoke-Restore {
         return
     }
     Request-Replacement $orig.Path 'original Segoe UI Emoji'
+    Show-ExtraWarning
     Invoke-RebootPrompt
+}
+
+function Show-ExtraWarning {
+    $n = @([EmojiFlagFix.UserFonts]::Find()).Count
+    if ($n -gt 0) { Write-Warn "$n other copy of Segoe UI Emoji is installed for a user and will hide this font. Run 'removeextra' too." }
+}
+
+function Invoke-RemoveExtra {
+    Write-Step 'Looking for other copies of Segoe UI Emoji'
+    $extra = @([EmojiFlagFix.UserFonts]::Find())
+    if ($extra.Count -eq 0) { Write-Ok 'None found'; return }
+    foreach ($x in $extra) {
+        if ($DryRun) { Write-Plan "back up and uninstall $($x.File)"; continue }
+        [EmojiFlagFix.UserFonts]::Remove($x, (Join-Path $BackupDir 'user-fonts'), [Action[string]] { param($m) Write-Note $m })
+    }
+    if (-not $DryRun) { Write-Ok 'Reopen your apps to see the change (or restart Windows)' }
 }
 
 function Invoke-Cancel {
@@ -413,6 +436,12 @@ function Invoke-Build {
     $log = [EmojiFlagFix.SfntFont]::CopyNames($noto, $segoe, $MatchName)
     if ($log.Count -eq 0) { throw "No name record in $NotoPath contains '$MatchName'." }
     foreach ($l in $log) { Write-Note $l }
+
+    if ([EmojiFlagFix.FlatColor]::Needed($noto)) {
+        Write-Step "Adding flat-colour emoji for apps that can't read the newer format"
+        try { [EmojiFlagFix.FlatColor]::Add($noto, [Action[string]] { param($m) Write-Note $m }) }
+        catch { Write-Warn "Skipped, so some apps may show blanks: $($_.Exception.Message)" }
+    }
 
     if ($DryRun) { Write-Plan "write $out"; return }
     $outFull = [IO.Path]::GetFullPath($(if ([IO.Path]::IsPathRooted($out)) { $out } else { Join-Path (Get-Location) $out }))
@@ -575,6 +604,7 @@ try {
         'restore'     { Invoke-Restore }
         'cancel'      { Invoke-Cancel }
         'build'       { Invoke-Build }
+        'removeextra' { Invoke-RemoveExtra }
         'recoverykit' { Invoke-RecoveryKit }
     }
 } catch {

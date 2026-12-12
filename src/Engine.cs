@@ -17,6 +17,7 @@ namespace EmojiFlagFix
         public string Path, Sha256, Error, Family, Version, Copyright, Color;
         public long Size;
         public bool Valid, IsSegoe, IsOriginal;
+        public bool LacksFlat; // COLRv1 only: blank in apps that can only read COLRv0
 
         public string Kind
         {
@@ -57,6 +58,7 @@ namespace EmojiFlagFix
                 var colors = new List<string>();
                 foreach (var t in new[] { "COLR", "CBDT", "sbix", "SVG " }) if (f.HasTable(t)) colors.Add(t.Trim());
                 i.Color = colors.Count > 0 ? string.Join(", ", colors) : "none";
+                i.LacksFlat = FlatColor.Needed(f);
                 i.IsSegoe = i.Family == Engine.FamilyWanted;
                 i.IsOriginal = i.IsSegoe && i.Copyright.IndexOf("Microsoft", StringComparison.OrdinalIgnoreCase) >= 0;
             }
@@ -72,6 +74,7 @@ namespace EmojiFlagFix
         public FontInfo Current, Backup, PendingFont;
         public FontState State;
         public bool Pending, IsBuiltInFont;
+        public List<UserFont> Extra = new List<UserFont>(); // per-user copies that hide the system font
     }
 
     public static class Engine
@@ -145,6 +148,7 @@ namespace EmojiFlagFix
                 if (q >= 0) src = src.Substring(q + 4);
                 st.PendingFont = FontInfo.Read(src);
             }
+            st.Extra = UserFonts.Find();
             return st;
         }
 
@@ -165,6 +169,8 @@ namespace EmojiFlagFix
                     throw new InvalidOperationException("That font is called '" + info.Family + "', not 'Segoe UI Emoji', so Windows would ignore it. Use 'Build from a Noto download' first.");
                 if (info.IsOriginal)
                     throw new InvalidOperationException("That is Microsoft's original font. Use Restore instead.");
+                if (info.LacksFlat)
+                    Log("Note: this font has no COLRv0 emoji, so some apps (such as Discord's Phoenix client) will show blanks. 'Build from a Noto download' adds them.");
 
                 if (SameAsSystem(info)) return;
 
@@ -203,6 +209,12 @@ namespace EmojiFlagFix
             return true;
         }
 
+        public static void RemoveExtra(List<UserFont> fonts)
+        {
+            foreach (var f in fonts) UserFonts.Remove(f, System.IO.Path.Combine(BackupDir, "user-fonts"), Log);
+            Log("Reopen your apps to see the change. If one still shows the old emoji, restart Windows.");
+        }
+
         public static int Cancel()
         {
             int removed = RemoveOurPendingOps();
@@ -239,6 +251,13 @@ namespace EmojiFlagFix
             var log = SfntFont.CopyNames(noto, segoe, "Noto Color Emoji");
             if (log.Count == 0) throw new InvalidOperationException("No name in that font contains 'Noto Color Emoji'. Is it the Noto Color Emoji download?");
             foreach (var l in log) Log("  " + l);
+            if (FlatColor.Needed(noto))
+            {
+                Log("Adding flat-colour emoji for apps that can't read the newer format");
+                // Only an extra: the font still works in most apps without it.
+                try { FlatColor.Add(noto, delegate (string s) { Log("  " + s); }); }
+                catch (Exception ex) { Log("  Skipped, so some apps may show blanks: " + ex.Message); }
+            }
             noto.Save(outPath);
             var check = FontInfo.Read(outPath);
             if (!check.Valid || !check.IsSegoe) throw new InvalidOperationException("The new file did not come out right (family: " + check.Family + ").");

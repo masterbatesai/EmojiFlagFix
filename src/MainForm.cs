@@ -46,7 +46,7 @@ namespace EmojiFlagFix
         Panel dot, card;
         Color dotColor = Grey;
         Button btnInstall, btnRestore, btnRestart;
-        LinkLabel lnkCancel, lnkCustom, lnkBuild, lnkKit, lnkBackup;
+        LinkLabel lnkCancel, lnkExtra, lnkCustom, lnkBuild, lnkKit, lnkBackup;
         TextBox logBox;
         Status status;
         bool busy;
@@ -153,12 +153,16 @@ namespace EmojiFlagFix
             btnRestart = MakeButton("Restart now", false, new Point(392, 252), new Size(144, 40));
             btnRestart.Font = new Font("Segoe UI Semibold", 9.75f);
             btnRestart.ForeColor = Amber;
-            btnInstall.Click += async delegate { if (await Run("Install", delegate { Engine.Install(null); })) AskRestart(); };
+            btnInstall.Click += async delegate { await DoInstall(); };
             btnRestore.Click += async delegate { await DoRestore(); };
             btnRestart.Click += delegate { AskRestart(); };
 
             lnkCancel = MakeLink("Cancel the scheduled change", new Point(24, 300));
             lnkCancel.LinkClicked += async delegate { await Run("Cancel", delegate { Engine.Cancel(); }); };
+            lnkExtra = MakeLink("Remove the second emoji font\u2026", new Point(292, 300));
+            lnkExtra.LinkColor = Amber;
+            lnkExtra.Visible = false;
+            lnkExtra.LinkClicked += async delegate { await OfferToRemoveExtra(); };
 
             // More tools
             Controls.Add(new Label
@@ -270,6 +274,13 @@ namespace EmojiFlagFix
                 SetStatus(Amber, "Restart to finish",
                     "After the next restart Windows will use " + next + ".\r\nRight now: " + Describe(st) + "\r\n" + backup);
             }
+            else if (st.Extra.Count > 0)
+                SetStatus(Amber, "A second emoji font is in the way",
+                    "Another \"Segoe UI Emoji\" is installed for " + (st.Extra.Count > 1 ? "some user accounts" : "a user account") + " (" +
+                    Path.GetFileName(st.Extra[0].File) + "). Apps get that one, so installing or restoring here has no effect until you remove it.");
+            else if (st.State == FontState.FlagsOn && st.Current.LacksFlat)
+                SetStatus(Amber, "Flag emoji are on, but can be updated",
+                    "The installed font shows blank emoji in some apps, such as Discord's Phoenix client. Click Update to fix that.\r\n" + backup);
             else if (st.State == FontState.FlagsOn)
                 SetStatus(Green, "Flag emoji are on", "Windows uses " + Describe(st) + ".\r\n" + backup);
             else if (st.State == FontState.Original)
@@ -306,7 +317,8 @@ namespace EmojiFlagFix
             bool restorePending = st != null && st.Pending && st.PendingFont != null && st.PendingFont.IsOriginal;
 
             btnInstall.Enabled = !busy && Engine.HasBuiltInFont && !installed && !installPending;
-            btnInstall.Text = installed ? "\u2713  Flag emoji installed" : installPending ? "Installs on restart" : "Install flag emoji";
+            btnInstall.Text = installed ? "\u2713  Flag emoji installed" : installPending ? "Installs on restart"
+                : st != null && st.State == FontState.FlagsOn && st.Current.LacksFlat ? "Update flag emoji" : "Install flag emoji";
             btnInstall.BackColor = btnInstall.Enabled ? Blue : BlueOff;
             btnInstall.ForeColor = Color.White;
 
@@ -314,6 +326,8 @@ namespace EmojiFlagFix
             btnRestart.Visible = st != null && st.Pending;
             btnRestart.Enabled = !busy;
             lnkCancel.Visible = st != null && st.Pending;
+            lnkExtra.Visible = st != null && st.Extra.Count > 0;
+            lnkExtra.Enabled = !busy;
             lnkCancel.Enabled = lnkCustom.Enabled = lnkBuild.Enabled = lnkKit.Enabled = !busy;
         }
 
@@ -347,8 +361,30 @@ namespace EmojiFlagFix
             if (r == DialogResult.Yes) Engine.RestartWindows();
         }
 
+        async Task DoInstall()
+        {
+            if (!await OfferToRemoveExtra()) return;
+            if (await Run("Install", delegate { Engine.Install(null); })) AskRestart();
+        }
+
+        // False only when the user cancels.
+        async Task<bool> OfferToRemoveExtra()
+        {
+            if (status == null || status.Extra.Count == 0) return true;
+            var fonts = status.Extra;
+            var r = MessageBox.Show(this,
+                "Another font called Segoe UI Emoji is installed for a user account on this PC:\n\n" + string.Join("\n", fonts) +
+                "\n\nApps get that copy instead of the one this app manages. It usually comes from opening a downloaded emoji font and clicking Install." +
+                "\n\nRemove it? A copy is kept in the backup folder.",
+                "Second emoji font", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+            if (r == DialogResult.Cancel) return false;
+            if (r == DialogResult.Yes) return await Run("Remove the second emoji font", delegate { Engine.RemoveExtra(fonts); });
+            return true;
+        }
+
         async Task DoRestore()
         {
+            if (!await OfferToRemoveExtra()) return;
             string custom = null;
             if (!File.Exists(Engine.OriginalBackup))
             {
@@ -364,7 +400,7 @@ namespace EmojiFlagFix
         async Task DoInstallCustom()
         {
             string path = PickFont("Choose a font named Segoe UI Emoji");
-            if (path == null) return;
+            if (path == null || !await OfferToRemoveExtra()) return;
             if (await Run("Install " + Path.GetFileName(path), delegate { Engine.Install(path); })) AskRestart();
         }
 
@@ -391,7 +427,7 @@ namespace EmojiFlagFix
             if (!await Run("Build", delegate { Engine.Build(noto, null, output); })) return;
             var r = MessageBox.Show(this, "Saved " + output + "\n\nInstall it now?", "Build a flag font",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (r == DialogResult.Yes && await Run("Install " + Path.GetFileName(output), delegate { Engine.Install(output); }))
+            if (r == DialogResult.Yes && await OfferToRemoveExtra() && await Run("Install " + Path.GetFileName(output), delegate { Engine.Install(output); }))
                 AskRestart();
         }
 

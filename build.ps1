@@ -2,13 +2,13 @@
 #
 #   powershell -ExecutionPolicy Bypass -File build.ps1 [-Version 1.2.0] [-Out path] [-AsInvoker]
 #
-#   -Version     version stamped into the exe (accepts "1.2.0" or "v1.2.0"; default 1.0.0)
+#   -Version     version stamped into the exe (accepts "1.2.0" or "v1.2.0"; default 1.1.0)
 #   -Out         output exe (default: EmojiFlagFix.exe next to this script)
 #   -AsInvoker   build without the admin requirement (only for testing the window)
 #
 # Generated files (icon, logo, version info) go to .\obj\ and are not committed.
 param(
-    [string]$Version = '1.0.0',
+    [string]$Version = '1.1.0',
     [string]$Out,
     [switch]$AsInvoker
 )
@@ -74,7 +74,8 @@ $cscArgs = @(
     "/resource:$ico,EmojiFlagFix.app.ico",
     "/resource:$png,EmojiFlagFix.logo.png",
     '/r:System.dll', '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll',
-    (Join-Path $src 'MainForm.cs'), (Join-Path $src 'Engine.cs'), (Join-Path $root 'FontFile.cs'), $info
+    (Join-Path $src 'MainForm.cs'), (Join-Path $src 'Engine.cs'), (Join-Path $src 'FlatColor.cs'),
+    (Join-Path $src 'UserFonts.cs'), (Join-Path $root 'FontFile.cs'), $info
 )
 & $csc @cscArgs
 if ($LASTEXITCODE -ne 0) { throw "Compile failed (exit $LASTEXITCODE)." }

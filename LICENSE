@@ -24,5 +24,5 @@ SOFTWARE.
 This license covers the source code and scripts in this repository.
 
 noto-segoe.ttf (also embedded in EmojiFlagFix.exe) is Noto Color Emoji by
-Google with its name records changed, and is licensed separately under the
-SIL Open Font License 1.1 - see OFL.txt.
+Google with its name records changed and flat-colour emoji added, and is
+licensed separately under the SIL Open Font License 1.1 - see OFL.txt.
